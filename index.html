@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hannah's Allowance Jar</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#FF6FB5; --pink-deep:#E8489A; --yellow:#FFD23F; --gold:#F5B400;
+    --mint:#5EE0C0; --mint-deep:#23B896; --lav:#B69CFF; --plum:#3B1F4E;
+    --cream:#FFF3F8; --white:#FFFFFF; --sky:#CFEFFF;
+    --shadow: 0 6px 0 rgba(59,31,78,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--cream);color:var(--plum);
+    font-family:'Nunito',system-ui,sans-serif;font-weight:700;
+    -webkit-font-smoothing:antialiased}
+  body{background:
+    radial-gradient(circle at 12% 8%, #FFE0F0 0 120px, transparent 121px),
+    radial-gradient(circle at 90% 20%, #FFF6C7 0 90px, transparent 91px),
+    radial-gradient(circle at 80% 85%, #DDF9F2 0 140px, transparent 141px),
+    radial-gradient(circle at 8% 78%, #EAE2FF 0 100px, transparent 101px),
+    var(--cream); min-height:100vh}
+  .app{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+  h1,h2,h3{font-family:'Fredoka',sans-serif;margin:0}
+  h1{font-size:2rem;font-weight:700;letter-spacing:.3px;line-height:1.1}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .week-label{font-size:.95rem;color:#7A5C8E;margin-top:4px}
+  .gear{background:var(--white);border:0;border-radius:50%;width:44px;height:44px;
+    font-size:1.3rem;box-shadow:var(--shadow);cursor:pointer;flex:none}
+
+  /* ---------- Jar hero ---------- */
+  .hero{position:relative;margin:14px 0 6px;text-align:center}
+  .jar-wrap{position:relative;width:230px;height:250px;margin:0 auto}
+  .jar-wrap svg{width:100%;height:100%;display:block}
+  .balance{position:absolute;left:0;right:0;top:118px;
+    font-family:'Fredoka',sans-serif;font-size:3.4rem;font-weight:700;
+    color:var(--plum);text-shadow:0 3px 0 #fff, 0 5px 0 rgba(59,31,78,.15);
+    transition:transform .25s}
+  .balance.pop{transform:scale(1.18)}
+  .coin{position:absolute;left:50%;top:-10px;width:44px;height:44px;margin-left:-22px;
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1A8,var(--gold) 60%,#D89A00);
+    border:3px solid #C98D00;display:none;align-items:center;justify-content:center;
+    font-family:'Fredoka';color:#8A5B00;font-size:1.2rem;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  .coin.drop{display:flex;animation:drop .7s cubic-bezier(.3,1.4,.6,1) forwards}
+  .coin.fly{display:flex;top:120px;animation:fly .7s ease-in forwards}
+  @keyframes drop{0%{transform:translateY(-40px) rotate(0);opacity:0}
+    30%{opacity:1}100%{transform:translateY(130px) rotate(360deg);opacity:0}}
+  @keyframes fly{0%{transform:translateY(0);opacity:1}
+    100%{transform:translateY(-170px) rotate(-300deg);opacity:0}}
+  .sparkle{position:absolute;pointer-events:none;font-size:1.4rem;animation:spark .9s ease-out forwards}
+  @keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.5)}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+  .hero-sub{font-size:1rem;color:#7A5C8E;margin-top:2px}
+
+  /* ---------- Big action buttons ---------- */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}
+  .big{border:0;border-radius:22px;padding:18px 10px;font-family:'Fredoka';font-size:1.35rem;
+    font-weight:700;color:var(--plum);cursor:pointer;box-shadow:var(--shadow);
+    transition:transform .08s}
+  .big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(59,31,78,.18)}
+  .big span{display:block;font-size:2rem;line-height:1;margin-bottom:6px}
+  .big.add{background:linear-gradient(160deg,#7FF0D4,var(--mint))}
+  .big.remove{background:linear-gradient(160deg,#FFB1D9,var(--pink))}
+  .big.sunday{width:100%;margin:-6px 0 16px;background:linear-gradient(160deg,#FFE98A,var(--yellow));font-size:1.2rem}
+
+  /* ---------- Week strip ---------- */
+  .card{background:var(--white);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:1.25rem;margin-bottom:10px}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .day{border-radius:14px;padding:8px 0 6px;background:#FBF3FF}
+  .day.today{background:var(--yellow)}
+  .day.future{opacity:.45}
+  .day .n{font-family:'Fredoka';font-size:.95rem}
+  .day .v{font-size:.7rem;margin-top:3px;min-height:1em}
+  .v.up{color:var(--mint-deep)} .v.down{color:var(--pink-deep)}
+
+  /* ---------- Ledger ---------- */
+  .entry{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px dashed #F4E4F0}
+  .entry:last-child{border-bottom:0}
+  .badge{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;
+    justify-content:center;font-size:1.3rem;flex:none}
+  .badge.add{background:#DDF9F2}.badge.remove{background:#FFE0F0}
+  .entry .txt{flex:1;min-width:0}
+  .entry .r{font-size:.98rem}
+  .entry .m{font-size:.78rem;color:#9A80AA;font-weight:700}
+  .entry .amt{font-family:'Fredoka';font-size:1.2rem;font-weight:600}
+  .amt.up{color:var(--mint-deep)}.amt.down{color:var(--pink-deep)}
+  .del{background:none;border:0;color:#C9B4D6;font-size:1.1rem;cursor:pointer;padding:6px}
+  .empty{text-align:center;color:#9A80AA;padding:14px 6px;font-size:.95rem}
+
+  /* ---------- History ---------- */
+  details summary{cursor:pointer;font-family:'Fredoka';font-size:1.25rem;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  .hist{display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px dashed #F4E4F0}
+  .hist:last-child{border-bottom:0}
+  .hist .f{font-family:'Fredoka';font-size:1.15rem}
+
+  /* ---------- Piggy ---------- */
+  .card.piggy{background:linear-gradient(160deg,#FFF0F8,#FFE4F2)}
+  .pig-row{display:flex;align-items:center;gap:8px}
+  .pig-info{flex:1;min-width:0}
+  .pig-total{font-family:'Fredoka';font-size:2.2rem;font-weight:700;line-height:1.1;margin:2px 0}
+  .pig-msg{font-size:.9rem;color:#7A5C8E;margin-bottom:10px}
+  /* ---------- Sheet / dialogs ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(59,31,78,.35);display:none;z-index:10}
+  .scrim.open{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;
+    background:var(--white);border-radius:28px 28px 0 0;padding:18px 18px 28px;z-index:11;
+    transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1.1);
+    max-height:92vh;overflow:auto}
+  .sheet.open{transform:translateY(0)}
+  .sheet h2{font-size:1.5rem;margin-bottom:12px}
+  .sheet.add h2{color:var(--mint-deep)} .sheet.remove h2{color:var(--pink-deep)}
+  label.lbl{display:block;font-size:.85rem;color:#7A5C8E;margin:12px 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:3px solid #EEDFF5;background:#FBF3FF;border-radius:999px;padding:10px 16px;
+    font-family:'Fredoka';font-size:1.05rem;cursor:pointer;color:var(--plum)}
+  .chip.on{border-color:var(--yellow);background:#FFF4C2}
+  .chip input{width:70px;border:0;background:transparent;font:inherit;color:inherit;outline:0}
+  select,input[type=text],input[type=number],textarea{width:100%;border:3px solid #EEDFF5;
+    border-radius:16px;padding:12px;font:inherit;font-size:1rem;background:#FBF3FF;color:var(--plum)}
+  select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .who button{border:3px solid #EEDFF5;background:#FBF3FF;border-radius:16px;padding:12px;
+    font-family:'Fredoka';font-size:1.05rem;cursor:pointer;color:var(--plum)}
+  .who button.on{border-color:var(--lav);background:#EFE8FF}
+  .confirm{width:100%;margin-top:18px;border:0;border-radius:20px;padding:16px;
+    font-family:'Fredoka';font-size:1.3rem;font-weight:700;color:var(--plum);cursor:pointer;
+    box-shadow:var(--shadow)}
+  .sheet.add .confirm{background:var(--mint)} .sheet.remove .confirm{background:var(--pink)}
+  .confirm:disabled{opacity:.5;cursor:not-allowed}
+  .cancel{width:100%;margin-top:10px;background:none;border:0;color:#9A80AA;font:inherit;
+    font-size:1rem;cursor:pointer;padding:8px}
+  .danger{background:#FFE0F0;color:var(--pink-deep);border:0;border-radius:16px;padding:12px;
+    font:inherit;cursor:pointer;width:100%;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+    background:var(--plum);color:#fff;padding:12px 18px;border-radius:999px;font-size:.95rem;
+    transition:transform .25s;z-index:20;white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .loading{text-align:center;padding:60px 0;color:#9A80AA;font-family:'Fredoka';font-size:1.3rem}
+  .fill-g{transition:transform .9s cubic-bezier(.3,1.2,.4,1)}
+  .pressed{animation:squish .35s ease-out}
+  @keyframes squish{0%{transform:scale(1)}35%{transform:scale(.88,.84)}70%{transform:scale(1.06,1.1)}100%{transform:scale(1)}}
+  .jar-wrap.happy{animation:bounce .7s ease-out}
+  @keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-3deg)}60%{transform:translateY(0) rotate(3deg)}}
+  .jar-wrap.sad{animation:shake .6s ease-in-out}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-2deg)}40%{transform:translateX(9px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .drop-in{position:absolute;pointer-events:none;font-size:1.7rem;line-height:1;animation:dropin .9s cubic-bezier(.4,.9,.6,1) forwards;opacity:0}
+  @keyframes dropin{0%{transform:translateY(-30px) rotate(0);opacity:0}25%{opacity:1}100%{transform:translateY(150px) rotate(540deg);opacity:0}}
+  .sadface{position:absolute;pointer-events:none;font-size:3.2rem;line-height:1;margin-left:-26px;animation:sadpop 1.5s ease-out forwards}
+  @keyframes sadpop{0%{transform:scale(.3) translateY(0);opacity:0}25%{transform:scale(1.1) translateY(-10px);opacity:1}
+    60%{transform:scale(1) translateY(-4px);opacity:1}100%{transform:scale(.9) translateY(-40px);opacity:0}}
+  .rain{position:absolute;pointer-events:none;font-size:1.2rem;line-height:1;animation:rain .9s ease-in forwards;opacity:0}
+  @keyframes rain{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(110px);opacity:0}}
+  .pig-wrap{position:relative;width:150px;flex:none}
+  .pig-wrap svg{width:100%;display:block;transform-origin:50% 60%}
+  .pig-wrap svg.wiggle{animation:wiggle 1.6s ease-in-out}
+  @keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-7deg) scale(1.06)}35%{transform:rotate(7deg) scale(1.08)}
+    55%{transform:rotate(-5deg) scale(1.06)}75%{transform:rotate(4deg) scale(1.03)}}
+  .pig-coin{position:absolute;pointer-events:none;font-size:1.5rem;line-height:1;animation:pigcoin .8s cubic-bezier(.4,.9,.6,1) forwards;opacity:0}
+  @keyframes pigcoin{0%{transform:translateY(-20px) rotate(0);opacity:0}30%{opacity:1}100%{transform:translateY(55px) rotate(360deg) scale(.4);opacity:0}}
+  @media (max-width:380px){.pig-wrap{width:120px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading">Opening the jar…</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Add / remove sheet -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <h2 id="sheetTitle">Add money</h2>
+  <label class="lbl">How much?</label>
+  <div class="chips" id="amountChips"></div>
+  <label class="lbl" for="reason">Why?</label>
+  <select id="reason"></select>
+  <input type="text" id="reasonOther" placeholder="Type the reason" style="display:none;margin-top:8px">
+  <label class="lbl">Who?</label>
+  <div class="who">
+    <button type="button" data-who="Mom">Mom 💗</button>
+    <button type="button" data-who="Dad">Dad 💙</button>
+  </div>
+  <button class="confirm" id="confirmBtn">Add $1.00</button>
+  <button class="cancel" id="cancelBtn">Never mind</button>
+</div>
+
+<!-- Spend from piggy bank -->
+<div class="sheet" id="spend" role="dialog" aria-modal="true">
+  <h2>Withdraw from the piggy bank 🐷</h2>
+  <div class="pig-msg">There's <strong id="spendMax">$0.00</strong> in the piggy bank</div>
+  <label class="lbl" for="spendAmt">How much?</label>
+  <input type="number" id="spendAmt" step="0.25" min="0.05" placeholder="0.00">
+  <label class="lbl" for="spendNote">What is it for?</label>
+  <input type="text" id="spendNote" placeholder="e.g. Sticker book at Target">
+  <button class="confirm" id="spendConfirm">Withdraw</button>
+  <button class="cancel" id="spendCancel">Never mind</button>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet" id="settings" role="dialog" aria-modal="true">
+  <h2>Settings</h2>
+  <label class="lbl" for="startAmt">Money the jar starts with each Monday</label>
+  <input type="number" id="startAmt" step="0.25" min="0">
+  <label class="lbl" for="goalAmt">Piggy bank goal (the pig fills up toward this; 0 for no goal)</label>
+  <input type="number" id="goalAmt" step="1" min="0">
+  <label class="lbl" for="amtList">Quick amounts (comma separated)</label>
+  <input type="text" id="amtList">
+  <label class="lbl" for="addList">Reasons to add money (one per line)</label>
+  <textarea id="addList" rows="6"></textarea>
+  <label class="lbl" for="remList">Reasons to take money away (one per line)</label>
+  <textarea id="remList" rows="6"></textarea>
+  <button class="confirm" id="saveSettings" style="background:var(--yellow)">Save settings</button>
+  <button class="confirm" id="closeWeek" style="background:#FFB1D9;margin-top:10px">Move jar to piggy bank now 🐷</button>
+  <button class="danger" id="resetWeek">Start this week over</button>
+  <button class="cancel" id="closeSettings">Close</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(async function(){
+  // ===== CONFIG — paste your Apps Script web app URL here after deploying (see README) =====
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzZYoTYjnOOYuBZVU8P4_SepG7GDodVvDXm7z70EAf3iFCLMi4-wReHTtLuaM57iGkMjg/exec';
+  // =====================================================================================
+  const KEY = 'hannah-allowance:state';
+  const $ = s => document.querySelector(s);
+  const money = n => (n<0?'-':'') + '$' + Math.abs(n).toFixed(2);
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  const defaults = () => ({
+    v:1,
+    settings:{
+      start:7,
+      amounts:[0.25,0.5,1,2],
+      addReasons:[
+        'Great attitude','Did chores without being asked','Kind to others',
+        'Helped Mom or Dad','Finished homework first','Ready on time, no reminders',
+        'Read for 20 minutes','Cleaned her room','Tried something hard','Other…'],
+      removeReasons:[
+        'Talking back','Did not listen the first time','Whining or bad attitude',
+        'Did not do chores','Left a mess','Being unkind','Broke a screen-time rule',
+        'Not ready on time','Other…']
+    },
+    week:{start:mondayOf(new Date()), entries:[]},
+    history:[],
+    piggy:{goal:50, spends:[]}
+  });
+
+  function mondayOf(d){
+    const x = new Date(d); x.setHours(0,0,0,0);
+    const dow = (x.getDay()+6)%7;           // Mon=0 … Sun=6
+    x.setDate(x.getDate()-dow);
+    return isoDate(x);
+  }
+  function isoDate(d){
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function parseIso(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+  function fmtRange(startIso){
+    const a = parseIso(startIso), b = new Date(a); b.setDate(a.getDate()+6);
+    const f = d => d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    return f(a)+' – '+f(b);
+  }
+
+  // ---------- storage ----------
+  // Shared mode: Google Sheet via Apps Script (API_URL set). Otherwise falls back to this phone's localStorage.
+  let state, rev = 0;
+  const online = () => !!API_URL;
+  function getPin(){
+    let pin = localStorage.getItem('hannah-allowance:pin');
+    while(!pin){ pin = prompt('Family PIN for the allowance jar:'); if(pin===null) return ''; pin=pin.trim(); }
+    localStorage.setItem('hannah-allowance:pin', pin); return pin;
+  }
+  function fixup(st){
+    if(!st || !st.settings) st = defaults();
+    if(!st.piggy) st.piggy = {goal:50, spends:[]};
+    return st;
+  }
+  async function api(body){
+    const res = await fetch(API_URL, {method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+    return res.json();
+  }
+  async function load(){
+    if(online()){
+      try{
+        const r = await api({action:'get', pin:getPin()});
+        if(r.error){ toast(r.error); if(/pin/i.test(r.error)) localStorage.removeItem('hannah-allowance:pin'); }
+        state = fixup(r.state); rev = r.rev||0;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        return;
+      }catch(e){ toast('Offline — showing the last copy on this phone'); }
+    }
+    try{ state = fixup(JSON.parse(localStorage.getItem(KEY))); }catch(e){ state = defaults(); }
+  }
+  async function save(){
+    localStorage.setItem(KEY, JSON.stringify(state));
+    if(!online()) return;
+    try{
+      const r = await api({action:'set', pin:getPin(), baseRev:rev, state});
+      if(r.conflict){
+        state = fixup(r.state); rev = r.rev; render();
+        toast('Someone else just updated the jar — please try that again'); return;
+      }
+      if(r.error){ toast(r.error); return; }
+      rev = r.rev;
+    }catch(e){ toast('Could not save — check your connection'); }
+  }
+  async function refresh(){
+    if(!online()) return;
+    try{
+      const r = await api({action:'get', pin:getPin()});
+      if(r.error || (r.rev||0)===rev) return;
+      prevJarY=jarY(balance()); prevPigY=pigY(piggyTotal());
+      state = fixup(r.state); rev = r.rev; render();
+    }catch(e){}
+  }
+
+  // ---------- week rollover ----------
+  function rollover(){
+    const cur = mondayOf(new Date());
+    if(state.week.start !== cur){
+      state.history.unshift({start:state.week.start, final:balance(), entries:state.week.entries});
+      state.history = state.history.slice(0,52);
+      state.week = {start:cur, entries:[]};
+      pendingToast = money(state.history[0].final)+' went into the piggy bank 🐷';
+      pendingPig = true;
+      return true;
+    }
+    return false;
+  }
+  let pendingToast = null, pendingPig = false, prevJarY = null, prevPigY = null;
+  const jarY = b => { const max=Math.max(state.settings.start*2,b,1); return 210 - Math.max(0,Math.min(1,b/max))*150; };
+  const pigY = t => { const g=state.piggy.goal||0; const lv = g>0? Math.max(0,Math.min(1,t/g)) : (t>0?1:0); return 173 - lv*136; };
+  const balance = () => state.settings.start + state.week.entries.reduce((s,e)=>s+e.amount,0);
+  const piggyTotal = () => state.history.reduce((s,h)=>s+h.final,0) - state.piggy.spends.reduce((s,e)=>s+e.amount,0);
+
+  // ---------- render ----------
+  function render(){
+    const bal = balance();
+    const todayIso = isoDate(new Date());
+    const start = parseIso(state.week.start);
+    const maxLevel = Math.max(state.settings.start*2, bal, 1);
+    const level = Math.max(0, Math.min(1, bal/maxLevel));   // 0..1
+    const fillY = jarY(bal);
+    const jarFrom = prevJarY==null? fillY : prevJarY;
+
+    const dayNet = {};
+    state.week.entries.forEach(e=>{ const k=e.ts.slice(0,10); dayNet[k]=(dayNet[k]||0)+e.amount; });
+
+    const days = DAYS.map((n,i)=>{
+      const d = new Date(start); d.setDate(start.getDate()+i); const k = isoDate(d);
+      const net = dayNet[k]||0;
+      const cls = k===todayIso?'today':(k>todayIso?'future':'');
+      const v = net? `<div class="v ${net>0?'up':'down'}">${net>0?'+':'−'}$${Math.abs(net).toFixed(2)}</div>`:'<div class="v"></div>';
+      return `<div class="day ${cls}"><div class="n">${n}</div>${v}</div>`;
+    }).join('');
+
+    const entries = [...state.week.entries].reverse().map(e=>{
+      const up = e.amount>0;
+      const when = new Date(e.ts).toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'});
+      return `<div class="entry">
+        <div class="badge ${up?'add':'remove'}">${up?'🌟':'🌧️'}</div>
+        <div class="txt"><div class="r">${esc(e.reason)}</div><div class="m">${e.by} · ${when}</div></div>
+        <div class="amt ${up?'up':'down'}">${up?'+':'−'}$${Math.abs(e.amount).toFixed(2)}</div>
+        <button class="del" data-del="${e.id}" aria-label="Remove this entry">✕</button>
+      </div>`;
+    }).join('') || `<div class="empty">Nothing yet this week. The jar is waiting! ✨</div>`;
+
+    const hist = state.history.map(h=>`<div class="hist">
+        <div>${fmtRange(h.start)}<div class="m" style="font-size:.78rem;color:#9A80AA">${h.entries.length} note${h.entries.length===1?'':'s'}</div></div>
+        <div class="f">${money(h.final)}</div></div>`).join('') || `<div class="empty">Past weeks will show up here.</div>`;
+
+    $('#app').innerHTML = `
+      <div class="top">
+        <div><h1>Hannah's Allowance Jar</h1><div class="week-label">Week of ${fmtRange(state.week.start)}</div></div>
+        <button class="gear" id="openSettings" aria-label="Settings">⚙️</button>
+      </div>
+      <div class="hero">
+        <div class="jar-wrap">
+          <svg viewBox="0 0 230 250" aria-hidden="true">
+            <defs>
+              <clipPath id="jarClip"><path d="M45 60 h140 v140 a25 25 0 0 1 -25 25 h-90 a25 25 0 0 1 -25 -25 z"/></clipPath>
+              <pattern id="coins" width="30" height="26" patternUnits="userSpaceOnUse">
+                <circle cx="15" cy="13" r="11" fill="#FFD23F" stroke="#E0A800" stroke-width="2"/>
+                <circle cx="15" cy="13" r="6" fill="none" stroke="#E0A800" stroke-width="1.5"/>
+                <circle cx="0" cy="26" r="11" fill="#FFC300" stroke="#E0A800" stroke-width="2"/>
+                <circle cx="30" cy="26" r="11" fill="#FFC300" stroke="#E0A800" stroke-width="2"/>
+              </pattern>
+              <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+            </defs>
+            <path d="M45 60 h140 v140 a25 25 0 0 1 -25 25 h-90 a25 25 0 0 1 -25 -25 z" fill="#E6F7FF" stroke="#B69CFF" stroke-width="5"/>
+            <g clip-path="url(#jarClip)">
+              <g id="jarFill" class="fill-g" style="transform:translateY(${jarFrom-60}px)">
+                <rect x="45" y="60" width="140" height="180" fill="url(#coins)"/>
+                <rect x="45" y="56" width="140" height="8" fill="#FFE98A"/>
+              </g>
+            </g>
+            <path d="M45 60 h140 v140 a25 25 0 0 1 -25 25 h-90 a25 25 0 0 1 -25 -25 z" fill="url(#glass)" stroke="#B69CFF" stroke-width="5"/>
+            <rect x="52" y="34" width="126" height="30" rx="10" fill="#FF6FB5" stroke="#E8489A" stroke-width="4"/>
+            <rect x="60" y="22" width="110" height="18" rx="8" fill="#FFB1D9" stroke="#E8489A" stroke-width="4"/>
+            <path d="M70 80 q0 100 8 120" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8" fill="none"/>
+          </svg>
+          <div class="balance" id="balance">${money(bal)}</div>
+          <div class="coin" id="coin">$</div>
+        </div>
+        <div class="hero-sub" id="heroSub">${subline(bal)}</div>
+      </div>
+      <div class="actions">
+        <button class="big add" id="addBtn"><span>🌟</span>Add money</button>
+        <button class="big remove" id="removeBtn"><span>🌧️</span>Take away</button>
+      </div>
+      ${(new Date().getDay()===0 && state.week.start===mondayOf(new Date())) ? `<button class="big sunday" id="sundayBtn"><span>🐷</span>It's Sunday! Put it in the piggy bank</button>` : ''}
+      ${piggyCard()}
+      <div class="card"><h2>This week</h2><div class="days">${days}</div></div>
+      <div class="card"><h2>What happened</h2>${entries}</div>
+      <div class="card"><details><summary>Past weeks ▾</summary><div style="margin-top:8px">${hist}</div></details></div>`;
+
+    $('#spendBtn').onclick = openSpend;
+    if($('#sundayBtn')) $('#sundayBtn').onclick = closeWeekNow;
+    // slide the jar and pig fills from where they were to where they are now
+    const jf=$('#jarFill'), pf=$('#pigFill');
+    const pigTo = pigY(piggyTotal());
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      jf.style.transform=`translateY(${fillY-60}px)`;
+      if(pendingPig){ celebratePig(pigTo); pendingPig=false; }
+      else pf.style.transform=`translateY(${pigTo-37}px)`;
+    }));
+    prevJarY=fillY; prevPigY=pigTo;
+    document.querySelectorAll('.big,.confirm,.chip,.gear').forEach(b=>b.addEventListener('click',press));
+    document.querySelectorAll('[data-delspend]').forEach(b=>b.onclick = ()=>delSpend(b.dataset.delspend));
+    if(pendingToast){ toast(pendingToast); pendingToast=null; }
+    $('#addBtn').onclick = ()=>openSheet('add');
+    $('#removeBtn').onclick = ()=>openSheet('remove');
+    $('#openSettings').onclick = openSettings;
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick = ()=>delEntry(b.dataset.del));
+  }
+  function piggyCard(){
+    const total = piggyTotal(), goal = state.piggy.goal||0;
+    const level = goal>0 ? Math.max(0,Math.min(1,total/goal)) : (total>0?1:0);
+    const pigFrom = prevPigY==null? pigY(total) : prevPigY;
+    const spends = [...state.piggy.spends].reverse().slice(0,5).map(s=>`<div class="entry">
+        <div class="badge remove">🛍️</div>
+        <div class="txt"><div class="r">${esc(s.note)}</div><div class="m">${new Date(s.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>
+        <div class="amt down">−$${s.amount.toFixed(2)}</div>
+        <button class="del" data-delspend="${s.id}" aria-label="Remove this">✕</button></div>`).join('');
+    const msg = goal>0
+      ? (total>=goal ? `Goal reached! 🎉` : `${money(goal-total)} to go for her ${money(goal)} goal`)
+      : `Every Sunday, what's left in the jar moves here`;
+    return `<div class="card piggy">
+      <div class="pig-row">
+        <div class="pig-wrap" id="pigWrap">
+        <svg id="pigSvg" viewBox="0 0 240 200" aria-hidden="true">
+          <defs>
+            <clipPath id="pigClip"><ellipse cx="118" cy="105" rx="90" ry="68"/></clipPath>
+            <pattern id="pcoins" width="30" height="26" patternUnits="userSpaceOnUse">
+              <circle cx="15" cy="13" r="11" fill="#FFD23F" stroke="#E0A800" stroke-width="2"/>
+              <circle cx="0" cy="26" r="11" fill="#FFC300" stroke="#E0A800" stroke-width="2"/>
+              <circle cx="30" cy="26" r="11" fill="#FFC300" stroke="#E0A800" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <path d="M30 92 c-18 -14 -30 6 -14 14 c9 4 14 -6 5 -10" stroke="#E8489A" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="64" y="145" width="28" height="44" rx="12" fill="#FF8FC8" stroke="#E8489A" stroke-width="4"/>
+          <rect x="150" y="145" width="28" height="44" rx="12" fill="#FF8FC8" stroke="#E8489A" stroke-width="4"/>
+          <rect x="88" y="150" width="28" height="44" rx="12" fill="#FF6FB5" stroke="#E8489A" stroke-width="4"/>
+          <rect x="172" y="150" width="28" height="44" rx="12" fill="#FF6FB5" stroke="#E8489A" stroke-width="4"/>
+          <path d="M130 46 L122 6 L162 32 Z" fill="#FF6FB5" stroke="#E8489A" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M132 40 L128 18 L150 32 Z" fill="#FFB1D9"/>
+          <path d="M170 46 L180 8 L200 44 Z" fill="#FF6FB5" stroke="#E8489A" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M175 40 L181 20 L191 40 Z" fill="#FFB1D9"/>
+          <ellipse cx="118" cy="105" rx="90" ry="68" fill="#FFB1D9"/>
+          <g clip-path="url(#pigClip)">
+            <g id="pigFill" class="fill-g" style="transform:translateY(${pigFrom-37}px)">
+              <rect x="28" y="37" width="180" height="150" fill="url(#pcoins)"/>
+              <rect x="28" y="33" width="180" height="8" fill="#FFE98A"/>
+            </g>
+          </g>
+          <ellipse cx="118" cy="105" rx="90" ry="68" fill="none" stroke="#E8489A" stroke-width="5"/>
+          <ellipse cx="206" cy="112" rx="24" ry="18" fill="#FF6FB5" stroke="#E8489A" stroke-width="4"/>
+          <ellipse cx="198" cy="112" rx="3.5" ry="5" fill="#E8489A"/><ellipse cx="214" cy="112" rx="3.5" ry="5" fill="#E8489A"/>
+          <circle cx="172" cy="120" r="8" fill="#FF8FC8" opacity=".7"/>
+          <circle cx="174" cy="90" r="6" fill="#3B1F4E"/><circle cx="176" cy="88" r="2" fill="#fff"/>
+          <path d="M160 74 q14 -8 26 0" stroke="#E8489A" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="96" y="38" width="44" height="9" rx="4.5" fill="#3B1F4E"/>
+        </svg>
+        </div>
+        <div class="pig-info">
+          <h2>Piggy Bank</h2>
+          <div class="pig-total">${money(total)}</div>
+          <div class="pig-msg">${msg}</div>
+          <button class="chip" id="spendBtn">Withdraw 🛍️</button>
+        </div>
+      </div>
+      ${spends}
+    </div>`;
+  }
+
+  function openSpend(){
+    $('#spendAmt').value=''; $('#spendNote').value='';
+    $('#spendMax').textContent = money(piggyTotal());
+    $('#spend').className='sheet open remove'; $('#scrim').classList.add('open');
+  }
+  $('#spendConfirm').onclick = async ()=>{
+    const a = Number($('#spendAmt').value), note = $('#spendNote').value.trim();
+    if(!(a>0) || !note){ toast('Add an amount and what it was for'); return; }
+    if(a>piggyTotal()+0.001){ toast('Not that much in the piggy bank yet'); return; }
+    state.piggy.spends.push({id:Date.now().toString(36), ts:new Date().toISOString(), amount:a, note});
+    closeAll(); render(); await save();
+  };
+  $('#spendCancel').onclick = closeAll;
+  async function delSpend(id){
+    if(!confirm('Put this money back in the piggy bank?')) return;
+    state.piggy.spends = state.piggy.spends.filter(s=>s.id!==id);
+    render(); await save();
+  }
+
+  function subline(bal){
+    const s = state.settings.start;
+    if(bal>s) return `Up ${money(bal-s)} from Monday — keep it going! 🎉`;
+    if(bal<s) return `Down ${money(s-bal)} from Monday. Tomorrow is a fresh start 💪`;
+    return `Right where the week started ✨`;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ---------- add / remove sheet ----------
+  let mode='add', amount=1, who=null;
+  function openSheet(m){
+    mode=m; who=null;
+    const sheet=$('#sheet'); sheet.className='sheet open '+m;
+    $('#sheetTitle').textContent = m==='add'?'Add money 🌟':'Take money away 🌧️';
+    const reasons = m==='add'?state.settings.addReasons:state.settings.removeReasons;
+    $('#reason').innerHTML = reasons.map(r=>`<option>${esc(r)}</option>`).join('');
+    $('#reasonOther').style.display='none'; $('#reasonOther').value='';
+    amount = state.settings.amounts.includes(1)?1:state.settings.amounts[0];
+    renderChips();
+    document.querySelectorAll('.who button').forEach(b=>b.classList.remove('on'));
+    $('#scrim').classList.add('open');
+    updateConfirm();
+  }
+  function renderChips(){
+    const chips = state.settings.amounts.map(a=>`<button type="button" class="chip ${a===amount?'on':''}" data-amt="${a}">$${a.toFixed(2)}</button>`).join('');
+    $('#amountChips').innerHTML = chips + `<label class="chip ${amount==='custom'?'on':''}" id="customChip">$<input type="number" step="0.25" min="0.05" placeholder="other" id="customAmt"></label>`;
+    document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amount=Number(b.dataset.amt);renderChips();updateConfirm();});
+    $('#customAmt').oninput = e=>{ amount='custom'; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); $('#customChip').classList.add('on'); updateConfirm(); };
+    $('#customAmt').onfocus = $('#customAmt').oninput;
+  }
+  function curAmount(){ return amount==='custom'? Number($('#customAmt').value)||0 : amount; }
+  function reasonText(){
+    const r=$('#reason').value;
+    return r.startsWith('Other')? $('#reasonOther').value.trim() : r;
+  }
+  function updateConfirm(){
+    const a=curAmount();
+    $('#confirmBtn').textContent = (mode==='add'?'Add ':'Take away ')+money(a);
+    $('#confirmBtn').disabled = !(a>0 && who && reasonText());
+  }
+  $('#reason').onchange = ()=>{ $('#reasonOther').style.display = $('#reason').value.startsWith('Other')?'block':'none'; updateConfirm(); };
+  $('#reasonOther').oninput = updateConfirm;
+  document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>{
+    who=b.dataset.who; document.querySelectorAll('.who button').forEach(x=>x.classList.toggle('on',x===b)); updateConfirm();
+  });
+  $('#cancelBtn').onclick = closeAll;
+  $('#scrim').onclick = closeAll;
+  function closeAll(){ $('#sheet').className='sheet'; $('#settings').className='sheet'; $('#spend').className='sheet'; $('#scrim').classList.remove('open'); }
+
+  $('#confirmBtn').onclick = async ()=>{
+    let a = curAmount(); if(!(a>0)) return;
+    if(mode==='remove'){
+      const bal=balance();
+      if(bal<=0){ toast('The jar is already empty'); return; }
+      a = Math.min(a, bal);
+    }
+    const amt = mode==='add'? a : -a;
+    state.week.entries.push({id:Date.now().toString(36), ts:new Date().toISOString(), amount:amt, reason:reasonText(), by:who});
+    closeAll(); render(); animate(mode); await save();
+  };
+
+  async function delEntry(id){
+    if(!confirm('Remove this note from the jar?')) return;
+    state.week.entries = state.week.entries.filter(e=>e.id!==id);
+    render(); await save();
+  }
+
+  // ---------- animation ----------
+  function press(e){ const b=e.currentTarget; b.classList.remove('pressed'); void b.offsetWidth; b.classList.add('pressed'); }
+  function spawn(parent, cls, text, x, y, dx, dy, delay, life){
+    const el=document.createElement('div'); el.className=cls; el.textContent=text;
+    el.style.left=x+'px'; el.style.top=y+'px'; el.style.animationDelay=delay+'ms';
+    if(dx!=null){ el.style.setProperty('--dx',dx+'px'); el.style.setProperty('--dy',dy+'px'); }
+    parent.appendChild(el); setTimeout(()=>el.remove(), life+delay);
+  }
+  function animate(m){
+    const wrap=$('.jar-wrap');
+    const b=$('#balance'); b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'),300);
+    if(m==='add'){
+      // coins and bills rain into the jar
+      ['🪙','💵','🪙','💵','🪙','🪙'].forEach((t,i)=>spawn(wrap,'drop-in',t,70+Math.random()*90,-20,null,null,i*90,900));
+      // sparkle burst from the jar
+      ['✨','💖','⭐','✨','🌸','💛','✨','🎀','⭐'].forEach((t,i)=>{
+        const a=(i/9)*Math.PI*2, r=90+Math.random()*50;
+        spawn(wrap,'sparkle',t,115,130,Math.cos(a)*r,Math.sin(a)*r-40,60,1000);
+      });
+      wrap.classList.remove('happy'); void wrap.offsetWidth; wrap.classList.add('happy');
+    }else{
+      const c=$('#coin'); c.className='coin'; void c.offsetWidth; c.className='coin fly';
+      spawn(wrap,'sadface','☹️',115,110,null,null,0,1500);
+      ['💧','💧','💧','💧'].forEach((t,i)=>spawn(wrap,'rain',t,80+i*25,10,null,null,150+i*120,900));
+      wrap.classList.remove('sad'); void wrap.offsetWidth; wrap.classList.add('sad');
+    }
+  }
+  function celebratePig(toY){
+    const w=$('#pigWrap'), svg=$('#pigSvg'), pf=$('#pigFill');
+    const slotX = w.clientWidth*0.49;
+    ['🪙','💵','🪙','🪙','💵','🪙'].forEach((t,i)=>spawn(w,'pig-coin',t,slotX-12+(Math.random()*20-10),-30,null,null,i*160,800));
+    setTimeout(()=>{ svg.classList.add('wiggle'); pf.style.transform=`translateY(${toY-37}px)`; },500);
+    setTimeout(()=>{ ['✨','💖','⭐','✨','💛'].forEach((t,i)=>{
+      const a=(i/5)*Math.PI*2; spawn(w,'sparkle',t,slotX,60,Math.cos(a)*70,Math.sin(a)*60-30,0,1000); }); },900);
+    setTimeout(()=>svg.classList.remove('wiggle'),2500);
+  }
+
+  // ---------- settings ----------
+  function openSettings(){
+    $('#startAmt').value = state.settings.start;
+    $('#goalAmt').value = state.piggy.goal;
+    $('#amtList').value = state.settings.amounts.join(', ');
+    $('#addList').value = state.settings.addReasons.join('\n');
+    $('#remList').value = state.settings.removeReasons.join('\n');
+    $('#settings').className='sheet open'; $('#scrim').classList.add('open');
+  }
+  $('#closeSettings').onclick = closeAll;
+  $('#saveSettings').onclick = async ()=>{
+    const lines = v => v.split('\n').map(s=>s.trim()).filter(Boolean);
+    const s = state.settings;
+    s.start = Math.max(0, Number($('#startAmt').value)||0);
+    state.piggy.goal = Math.max(0, Number($('#goalAmt').value)||0);
+    s.amounts = $('#amtList').value.split(',').map(x=>Number(x.trim())).filter(x=>x>0);
+    if(!s.amounts.length) s.amounts=[0.25,0.5,1,2];
+    s.addReasons = lines($('#addList').value); if(!s.addReasons.some(r=>r.startsWith('Other'))) s.addReasons.push('Other…');
+    s.removeReasons = lines($('#remList').value); if(!s.removeReasons.some(r=>r.startsWith('Other'))) s.removeReasons.push('Other…');
+    closeAll(); render(); await save(); toast('Settings saved');
+  };
+  $('#closeWeek').onclick = closeWeekNow;
+  async function closeWeekNow(){
+    if(!confirm('Move '+money(balance())+' into the piggy bank and start the jar fresh at '+money(state.settings.start)+'?')) return;
+    const cur = mondayOf(new Date());
+    const next = parseIso(cur); next.setDate(next.getDate()+7);
+    state.history.unshift({start:state.week.start, final:balance(), entries:state.week.entries});
+    state.week = {start: state.week.start===cur ? isoDate(next) : cur, entries:[]};
+    pendingToast = money(state.history[0].final)+' went into the piggy bank 🐷'; pendingPig = true;
+    closeAll(); render(); await save();
+  }
+  $('#resetWeek').onclick = async ()=>{
+    if(!confirm('Erase everything from this week and start again at '+money(state.settings.start)+'?')) return;
+    state.week.entries=[]; closeAll(); render(); await save();
+  };
+
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+  // ---------- boot ----------
+  await load();
+  prevJarY = jarY(balance()); prevPigY = pigY(piggyTotal());
+  const rolled = rollover();
+  render();
+  if(rolled) await save();
+  setInterval(()=>{ prevJarY=jarY(balance()); prevPigY=pigY(piggyTotal()); if(rollover()){ render(); save(); } }, 60*1000);
+  // keep both phones in sync
+  setInterval(refresh, 30*1000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') refresh(); });
+})();
+</script>
+</body>
+</html>
