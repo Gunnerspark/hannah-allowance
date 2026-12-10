@@ -324,7 +324,9 @@
   // ---------- week rollover ----------
   function rollover(){
     const cur = mondayOf(new Date());
-    if(state.week.start !== cur){
+    // Only roll forward. Closing a week early (Sunday button / Settings) sets week.start to next
+    // Monday, and that must not count as a new week, or the jar gets banked again within a minute.
+    if(cur > state.week.start){
       state.history.unshift({start:state.week.start, final:balance(), entries:state.week.entries});
       state.history = state.history.slice(0,52);
       state.week = {start:cur, entries:[]};
@@ -351,7 +353,7 @@
     const jarFrom = prevJarY==null? fillY : prevJarY;
 
     const dayNet = {};
-    state.week.entries.forEach(e=>{ const k=e.ts.slice(0,10); dayNet[k]=(dayNet[k]||0)+e.amount; });
+    state.week.entries.forEach(e=>{ const k=isoDate(new Date(e.ts)); dayNet[k]=(dayNet[k]||0)+e.amount; });   // local day, not UTC
 
     const days = DAYS.map((n,i)=>{
       const d = new Date(start); d.setDate(start.getDate()+i); const k = isoDate(d);
